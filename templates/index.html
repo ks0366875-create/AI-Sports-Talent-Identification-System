@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-text">
+        <h1>AI-Powered <span>Talent Scout</span> for Athletes</h1>
+        <p>Unlock your athletic potential. Submit physical stats, upload your performance video, and let our computer vision engine analyze your agility, energy, and coordination to predict your ultimate sport match.</p>
+        <div class="hero-actions">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard <i class="fa-solid fa-arrow-right"></i></a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Get Evaluated <i class="fa-solid fa-user-plus"></i></a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">Coach Login <i class="fa-solid fa-right-to-bracket"></i></a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="hero-image">
+        <div class="hero-glow-sphere"></div>
+        <div class="glass-card hero-card-preview" style="max-width: 420px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h4 style="font-weight:800; font-size:1.1rem; color:var(--neon-green);"><i class="fa-solid fa-circle-nodes"></i> TELEMETRY HUD</h4>
+                <span style="font-size:0.7rem; color:var(--text-secondary); background:rgba(255,255,255,0.05); padding: 0.2rem 0.5rem; border-radius:4px;">RUNNING</span>
+            </div>
+            <div style="background:#0c0c16; border-radius:10px; height:180px; display:flex; flex-direction:column; justify-content:center; align-items:center; border: 1px solid rgba(255,255,255,0.05); margin-bottom:1.5rem; position:relative; overflow:hidden;">
+                <!-- Simulated tracking visual -->
+                <i class="fa-solid fa-person-running" style="font-size:4rem; color:var(--neon-blue); position:relative; z-index:2; filter: drop-shadow(0 0 10px rgba(0, 191, 255, 0.4));"></i>
+                <div style="position:absolute; width:100%; height:100%; border:1.5px dashed rgba(0,255,204,0.15); border-radius:8px;"></div>
+                <div style="position:absolute; top:20px; left:20px; font-size:0.6rem; color:var(--neon-green); font-family:monospace; text-align:left;">
+                    [X, Y, W, H] = [340, 120, 150, 310]<br>
+                    VELOCITY: 6.84 m/s<br>
+                    JOINT_MATCH: 98.4%
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="font-size:0.65rem; text-transform:uppercase; color:var(--text-muted);">Recommended Sport</div>
+                    <div style="font-weight:800; font-size:1.2rem; color:#fff;">Sprinting</div>
+                </div>
+                <div style="background:rgba(0, 255, 204, 0.05); padding: 0.5rem 1rem; border-radius:8px; text-align:center; border: 1px solid rgba(0,255,204,0.1);">
+                    <div style="font-size:0.6rem; color:var(--neon-green); font-weight:700;">TALENT SCORE</div>
+                    <div style="font-size:1.3rem; font-weight:800; color:var(--neon-green);">94.2</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <h2 class="section-title">End-To-End <span>Platform Features</span></h2>
+    <div class="features-grid">
+        <div class="glass-card feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-user-gear"></i></div>
+            <h3>Biometric Entry</h3>
+            <p>Athletes enter core stats including wingspan, height, and age to establish physical leverage values.</p>
+        </div>
+        <div class="glass-card feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+            <h3>Fitness Benchmarks</h3>
+            <p>Record vertical jump, 40-yard dash, and beep test endurance to match specific sport profiles.</p>
+        </div>
+        <div class="glass-card feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-video"></i></div>
+            <h3>AI Motion Capture</h3>
+            <p>Upload performance video. Our built-in OpenCV engine tracks speed, skeleton alignment, and coordination overlay.</p>
+        </div>
+        <div class="glass-card feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-ranking-star"></i></div>
+            <h3>Coach Dashboard</h3>
+            <p>Scouts search, sort, and filter talent, review detailed athlete charts, and write direct feedback reports.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

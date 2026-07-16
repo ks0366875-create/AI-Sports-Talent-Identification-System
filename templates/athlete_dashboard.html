@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-title-bar">
+    <div>
+        <h2>Athlete Workspace</h2>
+        <p style="color: var(--text-secondary);">Manage physical profile, submit fitness results, and review AI talent analytics.</p>
+    </div>
+    <span class="badge-role">Athlete Profile</span>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Left Column: Biometrics & Fitness Forms -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Physical Profile Card -->
+        <div class="glass-card">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-user-circle" style="color:var(--neon-blue);"></i> Physical Biometrics</h3>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Step 1</span>
+            </div>
+            
+            <form action="{{ url_for('update_profile') }}" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" class="form-control" value="{{ profile.first_name if profile else '' }}" required placeholder="e.g. Alex">
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" class="form-control" value="{{ profile.last_name if profile else '' }}" required placeholder="e.g. Morgan">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" class="form-control select-control" required>
+                            <option value="Male" {% if profile and profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if profile and profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                            <option value="Other" {% if profile and profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age (Years)</label>
+                        <input type="number" id="age" name="age" class="form-control" value="{{ profile.age if profile else '' }}" min="8" max="100" required placeholder="e.g. 18">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="height">Height (cm)</label>
+                        <input type="number" step="0.1" id="height" name="height" class="form-control" value="{{ profile.height if profile else '' }}" required placeholder="e.g. 182.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" step="0.1" id="weight" name="weight" class="form-control" value="{{ profile.weight if profile else '' }}" required placeholder="e.g. 74.2">
+                    </div>
+                    <div class="form-group">
+                        <label for="wingspan">Wingspan (cm) <span style="font-size:0.6rem; color:var(--text-muted);">(Optional)</span></label>
+                        <input type="number" step="0.1" id="wingspan" name="wingspan" class="form-control" value="{{ profile.wingspan if (profile and profile.wingspan) else '' }}" placeholder="e.g. 188.0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="primary_sport">Primary Sport Interest</label>
+                    <select id="primary_sport" name="primary_sport" class="form-control select-control" required>
+                        <option value="Cricket" {% if profile and profile.primary_sport == 'Cricket' %}selected{% endif %}>Cricket</option>
+                        <option value="Kabaddi" {% if profile and profile.primary_sport == 'Kabaddi' %}selected{% endif %}>Kabaddi</option>
+                        <option value="Volleyball" {% if profile and profile.primary_sport == 'Volleyball' %}selected{% endif %}>Volleyball</option>
+                        <option value="Basketball" {% if profile and profile.primary_sport == 'Basketball' %}selected{% endif %}>Basketball</option>
+                        <option value="Sprinting" {% if profile and profile.primary_sport == 'Sprinting' %}selected{% endif %}>Sprinting</option>
+                        <option value="Soccer" {% if profile and profile.primary_sport == 'Soccer' %}selected{% endif %}>Soccer (Football)</option>
+                        <option value="Gymnastics" {% if profile and profile.primary_sport == 'Gymnastics' %}selected{% endif %}>Gymnastics</option>
+                        <option value="Rowing" {% if profile and profile.primary_sport == 'Rowing' %}selected{% endif %}>Rowing</option>
+                        <option value="Tennis" {% if profile and profile.primary_sport == 'Tennis' %}selected{% endif %}>Tennis</option>
+                        <option value="Weightlifting" {% if profile and profile.primary_sport == 'Weightlifting' %}selected{% endif %}>Weightlifting</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">
+                    Update Physical Stats <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+            </form>
+        </div>
+        
+        <!-- Fitness Stats Card -->
+        <div class="glass-card">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-heart-pulse" style="color:var(--neon-purple);"></i> Performance Tests</h3>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Step 2</span>
+            </div>
+            
+            <form action="{{ url_for('update_stats') }}" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vertical_jump">Vertical Jump (cm)</label>
+                        <input type="number" step="0.1" id="vertical_jump" name="vertical_jump" class="form-control" value="{{ stats.vertical_jump if (stats and stats.vertical_jump) else '' }}" placeholder="e.g. 62">
+                    </div>
+                    <div class="form-group">
+                        <label for="dash_40yd">40-Yard Dash (s)</label>
+                        <input type="number" step="0.01" id="dash_40yd" name="dash_40yd" class="form-control" value="{{ stats.dash_40yd if (stats and stats.dash_40yd) else '' }}" placeholder="e.g. 4.85">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="agility_3cone">3-Cone Agility (s)</label>
+                        <input type="number" step="0.01" id="agility_3cone" name="agility_3cone" class="form-control" value="{{ stats.agility_3cone if (stats and stats.agility_3cone) else '' }}" placeholder="e.g. 7.20">
+                    </div>
+                    <div class="form-group">
+                        <label for="grip_strength">Grip Strength (kg)</label>
+                        <input type="number" step="0.1" id="grip_strength" name="grip_strength" class="form-control" value="{{ stats.grip_strength if (stats and stats.grip_strength) else '' }}" placeholder="e.g. 48.5">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="push_ups">Push-ups (1 Min)</label>
+                        <input type="number" id="push_ups" name="push_ups" class="form-control" value="{{ stats.push_ups if (stats and stats.push_ups) else '' }}" placeholder="e.g. 35">
+                    </div>
+                    <div class="form-group">
+                        <label for="beep_test">Beep Test (Level)</label>
+                        <input type="number" id="beep_test" name="beep_test" class="form-control" value="{{ stats.beep_test if (stats and stats.beep_test) else '' }}" placeholder="e.g. 9">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">
+                    Update Fitness stats <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Right Column: Video Upload & AI Telemetry Report -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Video Upload / Status Box -->
+        <div class="glass-card">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-video" style="color:var(--neon-green);"></i> Performance Video</h3>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Step 3</span>
+            </div>
+            
+            {% if not video %}
+                <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data">
+                    <label class="video-uploader" style="display: block;">
+                        <input type="file" name="video" accept="video/*" style="display: none;" onchange="this.form.submit()">
+                        <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                        <h4 style="margin-bottom:0.5rem;">Upload Athletic Action Video</h4>
+                        <p style="color:var(--text-secondary); font-size:0.85rem; line-height:1.4;">Select a video file showing a test activity (running, jumping, kicking). Maximum 50MB file size.</p>
+                    </label>
+                </form>
+            {% elif video.status == 'processing' %}
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                    <div style="text-align: center;">
+                        <h4 style="color: var(--neon-green);">AI Processing Engaged...</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">Our vision model is running motion estimation and skeletal keypoint overlay. Please wait.</p>
+                    </div>
+                </div>
+            {% elif video.status == 'failed' %}
+                <div class="spinner-container" style="color: var(--neon-coral);">
+                    <i class="fa-solid fa-circle-xmark" style="font-size: 3rem;"></i>
+                    <h4 style="margin-top: 1rem;">Analysis Failed</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; text-align: center;">There was an error compiling the motion capture telemetry. Please try uploading a different video.</p>
+                    <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" style="width: 100%;">
+                        <label class="btn btn-secondary" style="width: 100%; display: flex;">
+                            <input type="file" name="video" accept="video/*" style="display: none;" onchange="this.form.submit()">
+                            Choose New Video <i class="fa-solid fa-video"></i>
+                        </label>
+                    </form>
+                </div>
+            {% elif video.status == 'completed' %}
+                <!-- Show Video + Analysis indexes -->
+                <div class="video-container">
+                    <video class="video-player" controls preload="metadata">
+                        <source src="{{ url_for('static', filename='uploads/processed/' + video.processed_filename) }}" type="video/mp4">
+                        Your browser does not support HTML5 video player.
+                    </video>
+                    <div class="video-meta">
+                        <div class="meta-item"><span>Motion Energy:</span> <strong>{{ video.intensity_index }}%</strong></div>
+                        <div class="meta-item"><span>Agility Index:</span> <strong>{{ video.agility_index }}</strong></div>
+                        <div class="meta-item"><span>Coordination:</span> <strong>{{ video.coordination_index }}</strong></div>
+                    </div>
+                </div>
+                
+                <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" style="margin-top: 1rem;">
+                    <label class="btn btn-secondary" style="width: 100%; display: flex; font-size:0.85rem; padding: 0.6rem;">
+                        <input type="file" name="video" accept="video/*" style="display: none;" onchange="this.form.submit()">
+                        Re-upload New Video <i class="fa-solid fa-rotate"></i>
+                    </label>
+                </form>
+            {% endif %}
+        </div>
+        
+        <!-- AI Talent Scout Report -->
+        {% if report %}
+            <div class="glass-card" style="border-color: rgba(189, 0, 255, 0.2);">
+                <div class="panel-header" style="border-bottom-color: rgba(189, 0, 255, 0.15);">
+                    <h3><i class="fa-solid fa-award" style="color:var(--neon-purple);"></i> AI Talent Evaluation</h3>
+                    <span style="font-size:0.8rem; color:var(--text-secondary); background:rgba(189,0,255,0.1); padding:0.2rem 0.5rem; border-radius:4px; border: 1px solid rgba(189,0,255,0.2);">REPORT GENERATED</span>
+                </div>
+                
+                <div class="report-header" style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 2rem;">
+                    <div class="talent-score-circle" style="border-color:var(--neon-purple); box-shadow: 0 0 20px rgba(189, 0, 255, 0.25); flex-shrink: 0;">
+                        <span class="talent-score-val" style="color:var(--neon-purple);">{{ report.talent_score }}</span>
+                        <span class="talent-score-lbl">TALENT INDEX</span>
+                    </div>
+                    <div class="recommendation-banner" style="border-left-color: var(--neon-purple); background: linear-gradient(90deg, rgba(189, 0, 255, 0.08) 0%, transparent 100%); flex: 1; min-width: 200px;">
+                        <span>Top AI Match Match</span>
+                        <h4>{{ report.recommended_sport }}</h4>
+                    </div>
+                    <div class="recommendation-banner" style="border-left-color: var(--neon-blue); background: linear-gradient(90deg, rgba(0, 191, 255, 0.08) 0%, transparent 100%); flex: 1; min-width: 200px;">
+                        <span>Primary Target Match</span>
+                        <h4>
+                            {% if profile and profile.primary_sport %}
+                                {{ profile.primary_sport }} 
+                                <span style="color: var(--neon-blue); font-size: 1.1rem; font-weight: 800;">
+                                    ({{ compatibilities.get(profile.primary_sport, '0.0') }}%)
+                                </span>
+                            {% else %}
+                                None Selected
+                            {% endif %}
+                        </h4>
+                    </div>
+                </div>
+                
+                <p style="color:var(--text-secondary); line-height:1.6; font-size:0.95rem; margin-bottom:1.5rem; border-left: 2px solid rgba(255,255,255,0.1); padding-left:1rem;">
+                    {{ report.feedback }}
+                </p>
+                
+                <!-- Chart JS Display -->
+                <div class="charts-grid">
+                    <div style="background: rgba(255,255,255,0.015); border: 1px solid var(--border-color); border-radius:12px; padding:1rem; position:relative;">
+                        <canvas id="compatibilityChart" style="max-height: 280px;"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Coach Personal Feedback -->
+                {% if report.feedback and 'Feedback from Coach:' in report.feedback or report.feedback != 'N/A' and report.feedback != '' %}
+                    <!-- We check if there's coach feedback, we can present it uniquely -->
+                {% endif %}
+            </div>
+        {% else %}
+            <!-- Help banner when report is missing -->
+            <div class="glass-card" style="text-align: center; padding: 3rem 2rem; border-style: dashed;">
+                <i class="fa-solid fa-chart-pie" style="font-size:3rem; color:var(--text-muted); margin-bottom:1.5rem;"></i>
+                <h4>Waiting for Data Inputs</h4>
+                <p style="color:var(--text-secondary); font-size:0.9rem; line-height:1.5; margin-top:0.5rem; max-width:350px; margin-left:auto; margin-right:auto;">
+                    Complete your physical biometrics, enter fitness benchmarks, and upload a performance video to generate your AI Talent Report.
+                </p>
+            </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if video and video.status == 'processing' %}
+<script>
+    // Poll the video status endpoint every 2 seconds until processing ends
+    document.addEventListener('DOMContentLoaded', () => {
+        const intervalId = setInterval(() => {
+            fetch("{{ url_for('video_status') }}")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'completed' || data.status === 'failed') {
+                        clearInterval(intervalId);
+                        window.location.reload();
+                    }
+                })
+                .catch(err => {
+                    console.error("Error polling video status:", err);
+                });
+        }, 2000);
+    });
+</script>
+{% endif %}
+
+{% if report and compatibilities %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('compatibilityChart').getContext('2d');
+        const rawData = {{ compatibilities|tojson|safe }};
+        
+        const labels = Object.keys(rawData);
+        const data = Object.values(rawData);
+        
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Compatibility Match %',
+                    data: data,
+                    backgroundColor: 'rgba(189, 0, 255, 0.2)',
+                    borderColor: 'rgba(189, 0, 255, 0.85)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#bd00ff',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#bd00ff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    r: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.08)'
+                        },
+                        angleLines: {
+                            color: 'rgba(255, 255, 255, 0.08)'
+                        },
+                        pointLabels: {
+                            color: '#a0a5c0',
+                            font: {
+                                family: 'Plus Jakarta Sans',
+                                size: 10,
+                                weight: '600'
+                            }
+                        },
+                        ticks: {
+                            display: false,
+                            stepSize: 20
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

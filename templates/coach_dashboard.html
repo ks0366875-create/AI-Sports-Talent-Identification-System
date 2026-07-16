@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-title-bar">
+    <div>
+        <h2>Scout Dashboard</h2>
+        <p style="color: var(--text-secondary);">Filter, evaluate, and review profiles of registered athletic candidates.</p>
+    </div>
+    <span class="badge-role">Scouting Agent</span>
+</div>
+
+<!-- Stats Indicators Grid -->
+<div class="stats-summary-grid">
+    <div class="stat-summary-card">
+        <div class="stat-icon total"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-info">
+            <h4>{{ counts.total_athletes }}</h4>
+            <span>Athletes Tracked</span>
+        </div>
+    </div>
+    <div class="stat-summary-card">
+        <div class="stat-icon average"><i class="fa-solid fa-gauge-high"></i></div>
+        <div class="stat-info">
+            <h4>{{ counts.avg_talent_score }}</h4>
+            <span>Avg Talent Score</span>
+        </div>
+    </div>
+    <div class="stat-summary-card">
+        <div class="stat-icon top"><i class="fa-solid fa-trophy"></i></div>
+        <div class="stat-info">
+            <h4>{{ counts.top_sport }}</h4>
+            <span>Top Sport</span>
+        </div>
+    </div>
+    <div class="stat-summary-card">
+        <div class="stat-icon pending"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="stat-info">
+            <h4>{{ counts.pending_video_count }}</h4>
+            <span>Processing Queue</span>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="panel-header">
+        <h3><i class="fa-solid fa-list-check" style="color: var(--neon-blue);"></i> Athlete Directory</h3>
+    </div>
+    
+    <!-- Controls Filter Bar -->
+    <div class="controls-bar">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" class="form-control" placeholder="Search athletes by name...">
+        </div>
+        
+        <div class="filters-wrapper">
+            <select id="filter-sport" class="form-control select-control filter-select">
+                <option value="ALL">All Sports</option>
+                <option value="Cricket">Cricket</option>
+                <option value="Kabaddi">Kabaddi</option>
+                <option value="Volleyball">Volleyball</option>
+                <option value="Basketball">Basketball</option>
+                <option value="Sprinting">Sprinting</option>
+                <option value="Soccer">Soccer</option>
+                <option value="Gymnastics">Gymnastics</option>
+                <option value="Rowing">Rowing</option>
+                <option value="Tennis">Tennis</option>
+                <option value="Weightlifting">Weightlifting</option>
+            </select>
+            
+            <select id="filter-gender" class="form-control select-control filter-select">
+                <option value="ALL">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+            
+            <select id="filter-tier" class="form-control select-control filter-select">
+                <option value="ALL">All Scores</option>
+                <option value="ELITE">Elite (90+)</option>
+                <option value="STRONG">Strong (75-89)</option>
+                <option value="AVERAGE">Average (<75)</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Table Grid -->
+    <div class="table-wrapper">
+        <table class="athlete-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Age</th>
+                    <th>Recommended Sport</th>
+                    <th>Talent Score</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody id="athlete-table-body">
+                {% for athlete in athletes %}
+                <tr class="athlete-row" 
+                    data-name="{{ athlete.first_name }} {{ athlete.last_name }}" 
+                    data-sport="{{ athlete.recommended_sport }}"
+                    data-interest="{{ athlete.primary_sport }}"
+                    data-gender="{{ athlete.gender }}" 
+                    data-score="{{ athlete.talent_score }}">
+                    
+                    <td style="font-weight: 600;">
+                        {{ athlete.first_name }} {{ athlete.last_name }}
+                        <span style="display: block; font-size: 0.75rem; color: var(--text-secondary); font-weight: normal;">@{{ athlete.username }}</span>
+                    </td>
+                    <td>{{ athlete.gender }}</td>
+                    <td>{{ athlete.age }} yrs</td>
+                    <td>
+                        {% if athlete.recommended_sport != 'N/A' %}
+                            <span style="background: rgba(0, 255, 204, 0.05); color: var(--neon-green); padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.8rem; border: 1px solid rgba(0, 255, 204, 0.15); display: inline-block; margin-bottom: 0.25rem;">
+                                AI Recommendation: {{ athlete.recommended_sport }}
+                            </span>
+                        {% endif %}
+                        <span style="display: block; font-size: 0.75rem; color: var(--text-secondary);">
+                            Interest: {{ athlete.primary_sport }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if athlete.talent_score > 0 %}
+                            <span class="tbl-score">{{ athlete.talent_score }}</span>
+                        {% else %}
+                            <span style="color: var(--text-muted);">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-secondary open-profile-btn" data-user-id="{{ athlete.user_id }}" style="padding: 0.45rem 1rem; font-size: 0.8rem;">
+                            View Profile <i class="fa-solid fa-expand"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                        <i class="fa-solid fa-inbox" style="font-size: 2.5rem; margin-bottom: 1rem; display: block;"></i>
+                        No registered athletes found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Athlete Profile Deep-Dive Modal -->
+<div class="modal-overlay" id="athlete-modal">
+    <div class="glass-card modal-card">
+        <div class="modal-header">
+            <div>
+                <h3 id="modal-athlete-name" style="font-size: 1.6rem; font-weight: 800;">John Doe</h3>
+                <span id="modal-athlete-meta" style="color: var(--text-secondary); font-size: 0.9rem;">Male, 18 Years</span>
+            </div>
+            <button class="modal-close-btn" id="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="analysis-layout" style="margin-top: 0;">
+            <!-- Left: Video & Physical metrics -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="video-container">
+                    <video id="modal-video-player" class="video-player" controls preload="none">
+                        <source id="modal-video-source" src="" type="video/mp4">
+                        Your browser does not support HTML5 video player.
+                    </video>
+                    <div class="video-meta">
+                        <div class="meta-item"><span>Motion Energy:</span> <strong id="modal-intensity">-</strong></div>
+                        <div class="meta-item"><span>Agility Index:</span> <strong id="modal-agility">-</strong></div>
+                        <div class="meta-item"><span>Coordination:</span> <strong id="modal-coordination">-</strong></div>
+                    </div>
+                </div>
+                
+                <div class="glass-card" style="padding: 1.2rem;">
+                    <h4 style="font-size: 0.95rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.8rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem;">Physical Metrics</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; text-align: center;">
+                        <div>
+                            <span style="font-size: 0.7rem; color: var(--text-secondary);">HEIGHT</span>
+                            <h5 style="font-size: 1.1rem; font-weight: 700; margin-top: 0.2rem;" id="modal-height">-</h5>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.7rem; color: var(--text-secondary);">WEIGHT</span>
+                            <h5 style="font-size: 1.1rem; font-weight: 700; margin-top: 0.2rem;" id="modal-weight">-</h5>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.7rem; color: var(--text-secondary);">WINGSPAN</span>
+                            <h5 style="font-size: 1.1rem; font-weight: 700; margin-top: 0.2rem;" id="modal-wingspan">-</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right: Radar Chart & Fitness Benchmarks -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center;">
+                    <div class="talent-score-circle" style="width: 90px; height: 90px;">
+                        <span class="talent-score-val" id="modal-talent-score">-</span>
+                        <span class="talent-score-lbl" style="font-size: 0.55rem;">TALENT INDEX</span>
+                    </div>
+                    <div class="recommendation-banner" style="padding: 0.8rem 1.2rem;">
+                        <span>Recommended Match</span>
+                        <h4 id="modal-recommended-sport" style="font-size: 1.4rem;">Sprinting</h4>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: flex-start;">
+                    <!-- Radar compatibility Chart -->
+                    <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.8rem; height: 260px;">
+                        <canvas id="modalCompatibilityChart" style="max-height: 240px;"></canvas>
+                    </div>
+                    
+                    <!-- Fitness stats table -->
+                    <div class="glass-card" style="padding: 1rem; border-color: rgba(255,255,255,0.05); background: transparent;">
+                        <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem;">Fitness Tests</h4>
+                        <div id="modal-fitness-list" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem;">
+                            <!-- Will be injected via JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Coach notes & feedback form -->
+                <form id="modal-feedback-form" action="" method="POST" class="glass-card" style="padding: 1.2rem; border-color: rgba(0, 255, 204, 0.1);">
+                    <h4 style="font-size: 0.95rem; text-transform: uppercase; color: var(--neon-green); margin-bottom: 0.8rem;"><i class="fa-solid fa-clipboard-question"></i> Scout Evaluation Notes</h4>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <textarea id="modal-feedback-textarea" name="feedback" rows="3" class="form-control" placeholder="Enter custom evaluation notes and scouting recommendations for the athlete..." style="resize: none;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.6rem; font-size: 0.85rem;">
+                        Save Evaluation Report <i class="fa-solid fa-file-signature"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Table search and filters
+        const searchInput = document.getElementById('search-input');
+        const filterSport = document.getElementById('filter-sport');
+        const filterGender = document.getElementById('filter-gender');
+        const filterTier = document.getElementById('filter-tier');
+        const rows = document.querySelectorAll('.athlete-row');
+        
+        function filterTable() {
+            const query = searchInput.value.toLowerCase().trim();
+            const sport = filterSport.value;
+            const gender = filterGender.value;
+            const tier = filterTier.value;
+            
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name').toLowerCase();
+                const rowSport = row.getAttribute('data-sport');
+                const rowInterest = row.getAttribute('data-interest');
+                const rowGender = row.getAttribute('data-gender');
+                const score = parseFloat(row.getAttribute('data-score')) || 0.0;
+                
+                let matchesSearch = name.includes(query);
+                let matchesSport = (sport === 'ALL' || rowSport === sport || rowInterest === sport);
+                let matchesGender = (gender === 'ALL' || rowGender === gender);
+                
+                let matchesTier = true;
+                if (tier === 'ELITE') {
+                    matchesTier = (score >= 90);
+                } else if (tier === 'STRONG') {
+                    matchesTier = (score >= 75 && score < 90);
+                } else if (tier === 'AVERAGE') {
+                    matchesTier = (score < 75);
+                }
+                
+                if (matchesSearch && matchesSport && matchesGender && matchesTier) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        searchInput.addEventListener('input', filterTable);
+        filterSport.addEventListener('change', filterTable);
+        filterGender.addEventListener('change', filterTable);
+        filterTier.addEventListener('change', filterTable);
+        
+        // Modal logic
+        const modal = document.getElementById('athlete-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        let radarChartInstance = null;
+        
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            const videoPlayer = document.getElementById('modal-video-player');
+            videoPlayer.pause();
+            document.getElementById('modal-video-source').setAttribute('src', '');
+        });
+        
+        // Open details modal
+        const openBtns = document.querySelectorAll('.open-profile-btn');
+        openBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const userId = btn.getAttribute('data-user-id');
+                
+                // Fetch details
+                fetch(`/coach/athlete/${userId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        // Populating Text fields
+                        document.getElementById('modal-athlete-name').innerText = `${data.first_name} ${data.last_name}`;
+                        document.getElementById('modal-athlete-meta').innerText = `${data.gender}, ${data.age} Years | Target Sport: ${data.primary_sport} | Contact: ${data.email}`;
+                        
+                        document.getElementById('modal-height').innerText = `${data.height} cm`;
+                        document.getElementById('modal-weight').innerText = `${data.weight} kg`;
+                        document.getElementById('modal-wingspan').innerText = data.wingspan ? `${data.wingspan} cm` : 'N/A';
+                        
+                        // Video setup
+                        const videoPlayer = document.getElementById('modal-video-player');
+                        const videoSource = document.getElementById('modal-video-source');
+                        if (data.video && data.video.status === 'completed') {
+                            videoSource.setAttribute('src', `/static/uploads/processed/${data.video.processed_filename}`);
+                            videoPlayer.load();
+                            document.getElementById('modal-intensity').innerText = `${data.video.intensity}%`;
+                            document.getElementById('modal-agility').innerText = data.video.agility;
+                            document.getElementById('modal-coordination').innerText = data.video.coordination;
+                        } else {
+                            videoSource.setAttribute('src', '');
+                            document.getElementById('modal-intensity').innerText = 'N/A';
+                            document.getElementById('modal-agility').innerText = 'N/A';
+                            document.getElementById('modal-coordination').innerText = 'N/A';
+                        }
+                        
+                        // Report elements
+                        if (data.report) {
+                            document.getElementById('modal-talent-score').innerText = data.report.talent_score;
+                            document.getElementById('modal-recommended-sport').innerText = data.report.recommended_sport;
+                            document.getElementById('modal-feedback-textarea').value = data.report.feedback || '';
+                            document.getElementById('modal-feedback-form').setAttribute('action', `/coach/feedback/${data.report.id}`);
+                            
+                            // Rebuild Radar chart
+                            const chartCanvas = document.getElementById('modalCompatibilityChart');
+                            if (radarChartInstance) {
+                                radarChartInstance.destroy();
+                            }
+                            
+                            const labels = Object.keys(data.report.compatibilities);
+                            const scores = Object.values(data.report.compatibilities);
+                            
+                            radarChartInstance = new Chart(chartCanvas.getContext('2d'), {
+                                type: 'radar',
+                                data: {
+                                    labels: labels,
+                                    datasets: [{
+                                        label: 'Sport Compatibility %',
+                                        data: scores,
+                                        backgroundColor: 'rgba(0, 191, 255, 0.2)',
+                                        borderColor: 'rgba(0, 191, 255, 0.85)',
+                                        borderWidth: 2,
+                                        pointBackgroundColor: '#00bfff',
+                                        pointBorderColor: '#fff'
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { display: false }
+                                    },
+                                    scales: {
+                                        r: {
+                                            grid: { color: 'rgba(255, 255, 255, 0.08)' },
+                                            angleLines: { color: 'rgba(255, 255, 255, 0.08)' },
+                                            pointLabels: {
+                                                color: '#a0a5c0',
+                                                font: { size: 9, weight: '600', family: 'Plus Jakarta Sans' }
+                                            },
+                                            ticks: { display: false },
+                                            suggestedMin: 0,
+                                            suggestedMax: 100
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            document.getElementById('modal-talent-score').innerText = '-';
+                            document.getElementById('modal-recommended-sport').innerText = 'None';
+                            document.getElementById('modal-feedback-textarea').value = '';
+                            document.getElementById('modal-feedback-form').setAttribute('action', '#');
+                            if (radarChartInstance) {
+                                radarChartInstance.destroy();
+                            }
+                        }
+                        
+                        // Fitness Stats List update
+                        const fitnessList = document.getElementById('modal-fitness-list');
+                        fitnessList.innerHTML = '';
+                        if (data.stats) {
+                            const statLabels = {
+                                'vertical_jump': { name: 'Vertical Jump', unit: 'cm' },
+                                'dash_40yd': { name: '40-Yard Dash', unit: 's' },
+                                'agility_3cone': { name: '3-Cone Agility', unit: 's' },
+                                'grip_strength': { name: 'Grip Strength', unit: 'kg' },
+                                'push_ups': { name: 'Push-ups', unit: 'reps' },
+                                'beep_test': { name: 'Beep Test Level', unit: '' }
+                            };
+                            
+                            Object.keys(data.stats).forEach(key => {
+                                const val = data.stats[key];
+                                const formattedVal = val !== null ? `${val} ${statLabels[key].unit}`.trim() : 'Not Tested';
+                                const colorClass = val !== null ? 'color: #fff;' : 'color: var(--text-muted);';
+                                
+                                fitnessList.innerHTML += `
+                                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 0.35rem;">
+                                        <span style="color: var(--text-secondary);">${statLabels[key].name}</span>
+                                        <strong style="${colorClass}">${formattedVal}</strong>
+                                    </div>
+                                `;
+                            });
+                        } else {
+                            fitnessList.innerHTML = '<div style="color: var(--text-muted); text-align: center;">No benchmarks entered.</div>';
+                        }
+                        
+                        // Show modal
+                        modal.classList.add('active');
+                    })
+                    .catch(err => {
+                        console.error("Error loading athlete details:", err);
+                        alert("Could not load athlete profile details.");
+                    });
+            });
+        });
+    });
+</script>
+{% endblock %}
